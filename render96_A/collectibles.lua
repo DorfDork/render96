@@ -80,3 +80,17 @@ collect_wario_coin      = function (index) return update_collectible("wario_coin
 is_wario_coin_collected = function (index) return check_collectible("wario_coin", index) end
 count_wario_coins       = function ()      return count_collectible("wario_coin") end
 is_wario_unlocked       = function ()      return count_wario_coins() >= 6 end
+
+----------
+-- Toad --
+----------
+
+TOAD_FLAG_MET    = 0
+TOAD_FLAG_BOWSER = 1
+TOAD_FLAG_JOINED = 2
+
+create_collectible_entry("toad")
+
+set_toad_flag    = function (index) return update_collectible("toad", index, '1') end
+has_toad_flag    = function (index) return check_collectible("toad", index) end
+is_toad_unlocked = function ()      return has_toad_flag(TOAD_FLAG_BOWSER) end

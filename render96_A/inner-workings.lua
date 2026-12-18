@@ -66,6 +66,19 @@ bloWarps.create_warp_obj(id_bhvWarpPipe, E_MODEL_R96_WARP_PIPE_UNLOCKED, 0xE0, n
 bloWarps.new_warp_node(LEVEL_R96_INNER_WORKINGS, 1, 0xE1, LEVEL_CASTLE_COURTYARD, 1, 0xE0, pipe_entry, pipe_exit, true)
 bloWarps.create_warp_obj(id_bhvWarpPipe, E_MODEL_R96_WARP_PIPE_UNLOCKED, 0xE1, nil, LEVEL_R96_INNER_WORKINGS, 1, {0, 0, -1100}, {0, 0, 0})
 
+local function courtyard_in_grounds()
+    for _, mod in pairs(gActiveMods) do
+        if mod.relativePath == "render96_levels" then return true end
+    end
+    return false
+end
+
+if courtyard_in_grounds() then
+    bloWarps.new_warp_node(LEVEL_CASTLE_GROUNDS, 1, 0xE0, LEVEL_R96_INNER_WORKINGS, 1, 0xE1, pipe_entry, pipe_exit, true)
+    bloWarps.create_warp_obj(id_bhvWarpPipe, E_MODEL_R96_WARP_PIPE_UNLOCKED, 0xE0, nil, LEVEL_CASTLE_GROUNDS, 1, {2357, 91, -12033}, {0, -0x2000, 0})
+    bloWarps.new_warp_node(LEVEL_R96_INNER_WORKINGS, 1, 0xE1, LEVEL_CASTLE_GROUNDS, 1, 0xE0, pipe_entry, pipe_exit, true)
+end
+
 bloWarps.new_warp_node(LEVEL_R96_INNER_WORKINGS, 1, 0x00, LEVEL_R96_INNER_WORKINGS, 1, 0x00, pipe_entry, boo_pipe_red_exit, true)
 bloWarps.create_warp_obj(id_bhvRender96WarpPipeRed, E_MODEL_R96_WARP_PIPE_UNLOCKED, 0x00, nil, LEVEL_R96_INNER_WORKINGS, 1, {0, 0, 3200}, {0, 0x8000, 0})
 
@@ -119,9 +132,3 @@ local function set_inner_workings_music()
 end
 
 hook_event(HOOK_ON_WARP, set_inner_workings_music)
-
-local function is_mario_at_cabinet()
-    return gNetworkPlayers[0].currLevelNum == LEVEL_R96_INNER_WORKINGS
-end
-
-charSelect.hook_allow_menu_open(is_mario_at_cabinet)

@@ -30,6 +30,7 @@ local BEHAVIORS_NO_GREEN_COIN = {
     id_bhvBreakableBoxSmall,
     id_bhvSmallPenguin,
     id_bhvUnused20E0,
+    id_bhvRender96ChainChompGrabHandler,
 }
 
 ---@param m MarioState
@@ -901,7 +902,7 @@ local function wario_update(m)
     -- Grab animation
     local o = m.marioObj
     local lightGrabAnim = WARIO_GRAB_LIGHT_ANIMS[o.header.gfx.animInfo.animID]
-    if lightGrabAnim then
+    if lightGrabAnim and not YOSHI_RIDE_ACTIONS[m.action] then
         smlua_anim_util_set_animation(o, lightGrabAnim)
         o.oSwitchState1 = 1
     else
@@ -912,7 +913,10 @@ end
 hook_event(HOOK_ON_MODS_LOADED, function ()
     charSelect.character_set_locked(CT_WARIO, is_wario_unlocked, true, "\\#dd0\\Wario\\#\\")
     charSelect.character_hook_moveset(CT_WARIO, HOOK_BEFORE_SET_MARIO_ACTION, wario_before_actions)
-    charSelect.character_hook_moveset(CT_WARIO, HOOK_MARIO_UPDATE, wario_update)
+end)
+
+hook_event(HOOK_MARIO_UPDATE, function (m)
+    if m.character.type == CT_WARIO then wario_update(m) end
 end)
 
 hook_mario_action(ACT_R96_WARIO_CHARGE,             act_wario_charge, INT_FAST_ATTACK_OR_SHELL)

@@ -265,6 +265,7 @@ end
 local function bhv_mr_i_render96_fire_particle_loop(o)
     cur_obj_move_using_fvel_and_gravity()
     cur_obj_update_floor_and_walls()
+    if o.oBehParams ~= 0 and yoshi_spit_hit(o) then o.oInteractStatus = o.oInteractStatus | INT_STATUS_INTERACTED end
 
     if (o.oInteractStatus & INT_STATUS_INTERACTED) ~= 0
         or o.oTimer >= 101
@@ -304,6 +305,7 @@ end
 local function bhv_mr_i_render96_particle_loop(o)
     cur_obj_move_using_fvel_and_gravity()
     cur_obj_update_floor_and_walls()
+    if o.oBehParams ~= 0 and yoshi_spit_hit(o) then o.oInteractStatus = o.oInteractStatus | INT_STATUS_INTERACTED end
 
     if (o.oInteractStatus & INT_STATUS_INTERACTED) ~= 0
         or o.oTimer >= 101

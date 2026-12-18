@@ -12,17 +12,6 @@ end
 
 ---@param o Object
 local function bhv_tuxie_mother_render96_loop(o)
-    local smallPenguin = obj_get_nearest_object_with_behavior_id(o, id_bhvUnused20E0)
-
-    if smallPenguin ~= nil then
-        obj_set_home(smallPenguin, smallPenguin.oPosX, smallPenguin.oPosY, smallPenguin.oPosZ) -- prevent the penguin from warping back to the top of the mountain
-        if obj_is_on_deadly_floor(smallPenguin) then
-            o.oAction = 4
-            o.oTimer = 0
-            obj_mark_for_deletion(smallPenguin)
-        end
-    end
-
     -- >:(
     if o.oAction == 4 then
         local m = nearest_tangible_mario_state_to_object(o)
@@ -87,3 +76,32 @@ local function bhv_tuxie_mother_render96_loop(o)
 end
 
 id_bhvRender96TuxiesMother = r96lib.hook_behavior(id_bhvTuxiesMother, false, bhv_tuxie_mother_render96_init, bhv_tuxie_mother_render96_loop)
+
+---@param baby Object
+function tuxies_mother_chase(baby)
+    local mother = obj_get_nearest_object_with_behavior_id(baby, id_bhvTuxiesMother)
+    if mother ~= nil then
+        mother.oAction = 4
+        mother.oTimer = 0
+    end
+    return mother
+end
+
+local SMALL_PENGUINS = { id_bhvSmallPenguin, id_bhvPenguinBaby, id_bhvUnused20E0 }
+
+local function small_penguins_update()
+    for _, bhv in ipairs(SMALL_PENGUINS) do
+        local o = obj_get_first_with_behavior_id(bhv)
+        while o ~= nil do
+            if obj_return_home_if_lost(o) and bhv == id_bhvUnused20E0 then tuxies_mother_chase(o) end
+            if o.oHeldState == HELD_FREE then
+                obj_set_home(o, o.oPosX, o.oPosY, o.oPosZ)
+            else
+                obj_set_home(o, obj_get_spawn(o))
+            end
+            o = obj_get_next_with_same_behavior_id(o)
+        end
+    end
+end
+
+hook_event(HOOK_UPDATE, small_penguins_update)

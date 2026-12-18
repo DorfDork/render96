@@ -162,6 +162,48 @@ function r96lib.spawn_object_param(cond, modelId, bhvId, bhvParam, x, y, z, rx, 
     end
 end
 
+---@param o Object
+---@param name string
+function r96lib.play_anim(o, name)
+    if smlua_anim_util_get_current_animation_name(o) ~= name then
+        smlua_anim_util_set_animation(o, name)
+        local info = o.header.gfx.animInfo
+        info.animFrame = 0
+        info.animFrameAccelAssist = 0
+    end
+end
+
+local HIT_LISTS = { OBJ_LIST_GENACTOR, OBJ_LIST_PUSHABLE, OBJ_LIST_DESTRUCTIVE, OBJ_LIST_LEVEL, OBJ_LIST_SURFACE, OBJ_LIST_POLELIKE }
+
+---@param o Object
+---@return Object[]
+function r96lib.get_touching_objects(o)
+    local touching = {}
+    for _, list in ipairs(HIT_LISTS) do
+        local other = obj_get_first(list)
+        while other do
+            if other ~= o and other.hitboxRadius > 0 and obj_is_valid_for_interaction(other) and obj_check_hitbox_overlap(o, other) then
+                touching[#touching + 1] = other
+            end
+            other = obj_get_next(other)
+        end
+    end
+    return touching
+end
+
+---@param o Object
+function r96lib.is_attackable(o)
+    return obj_is_attackable(o) or obj_is_bully(o) or obj_is_breakable_object(o) or obj_is_exclamation_box(o)
+        or obj_has_behavior_id(o, id_bhvBobomb) == 1
+end
+
+---@param o Object
+function r96lib.attack_object(o)
+    if not r96lib.is_attackable(o) then return end
+    o.oInteractStatus = o.oInteractStatus | (obj_is_breakable_object(o) and ATTACK_KICK_OR_TRIP or ATTACK_PUNCH) | INT_STATUS_INTERACTED | INT_STATUS_WAS_ATTACKED
+        | INT_STATUS_TOUCHED_BOB_OMB | INT_STATUS_STOP_RIDING
+end
+
 function r96lib.squish_apply(o, timer, duration, intensityX, intensityY, intensityZ, baseScale, sound)
     if o == nil then return 0 end
     if duration == nil or duration <= 0 then

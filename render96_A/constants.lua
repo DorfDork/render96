@@ -9,6 +9,7 @@ T = function (l) local t = {} for _, v in ipairs(l) do t[v] = true end return t 
 -------------
 
 -- Mario --
+ACT_R96_MILK_GRAB   = allocate_mario_action(ACT_GROUP_CUTSCENE | ACT_FLAG_STATIONARY | ACT_FLAG_INTANGIBLE | ACT_FLAG_INVULNERABLE)
 ACT_R96_MILK_GROW   = allocate_mario_action(ACT_GROUP_CUTSCENE | ACT_FLAG_STATIONARY | ACT_FLAG_INTANGIBLE)
 ACT_R96_MILK_SHRINK = allocate_mario_action(ACT_GROUP_CUTSCENE | ACT_FLAG_STATIONARY | ACT_FLAG_INTANGIBLE)
 
@@ -40,6 +41,9 @@ ACT_R96_WARIO_GROUND_POUND       = allocate_mario_action(ACT_GROUP_AIRBORNE | AC
 -- Bananaman --
 ACT_R96_BANANAMAN_JUMP = allocate_mario_action(ACT_GROUP_AIRBORNE | ACT_FLAG_AIR | ACT_FLAG_ATTACKING | ACT_FLAG_ALLOW_VERTICAL_WIND_ACTION)
 
+-- Toad --
+ACT_R96_TOAD_ROLL = allocate_mario_action(ACT_GROUP_MOVING | ACT_FLAG_MOVING | ACT_FLAG_SHORT_HITBOX)
+
 -- Yoshi --
 ACT_R96_YOSHI_RIDE_IDLE    = allocate_mario_action(ACT_GROUP_STATIONARY | ACT_FLAG_STATIONARY | ACT_FLAG_IDLE)
 ACT_R96_YOSHI_RIDE_WALK    = allocate_mario_action(ACT_GROUP_MOVING | ACT_FLAG_MOVING)
@@ -55,6 +59,10 @@ E_MODEL_R96_GOOMBA_SSL                = smlua_model_util_get_id("goomba_ssl_geo"
 E_MODEL_R96_GOOMBA_BOXART             = smlua_model_util_get_id("goomba_boxart_geo")
 E_MODEL_R96_GOOMBA_UNDERGROUND        = smlua_model_util_get_id("goomba_underground_geo")
 E_MODEL_R96_MARTY                     = smlua_model_util_get_id("marty_geo")
+E_MODEL_R96_MILK_BOTTLE               = smlua_model_util_get_id("milk_bottle_geo")
+E_MODEL_R96_CHAIN_LINK                = smlua_model_util_get_id("chain_chomp_link_geo")
+E_MODEL_R96_WARDROBE                  = smlua_model_util_get_id("wardrobe_geo")
+E_MODEL_R96_YOSHI_EGG                 = smlua_model_util_get_id("yoshi_egg_geo")
 E_MODEL_R96_KOOPA_QUICK_BOB           = smlua_model_util_get_id("koopa_quick_bob_geo")
 E_MODEL_R96_KOOPA_QUICK_THI           = smlua_model_util_get_id("koopa_quick_thi_geo")
 E_MODEL_R96_WHOMP_KING                = smlua_model_util_get_id("whomp_king_geo")
@@ -115,14 +123,13 @@ LEVEL_R96_INNER_WORKINGS = level_register("level_inner_workings_entry", COURSE_N
 ----------------
 
 -- Mario --
-CHAR_ANIM_R96_MARIO_MILK_RUNNING         = "mario_milk_run"
-CHAR_ANIM_R96_MARIO_MILK_RUNNING_FUNNY   = "mario_milk_run_funny"
 CHAR_ANIM_R96_MARIO_RUNNING_FAST         = "tanooki_fast"
 CHAR_ANIM_R96_MARIO_RIDING_YOSHI_IDLE    = "MARIO_RIDING_YOSHI_IDLE"
 CHAR_ANIM_R96_MARIO_RIDING_YOSHI_RUN     = "MARIO_RIDING_YOSHI_RUN"
 CHAR_ANIM_R96_MARIO_RIDING_YOSHI_JUMP    = "MARIO_RIDING_YOSHI_JUMP"
 CHAR_ANIM_R96_MARIO_RIDING_YOSHI_FLUTTER = "MARIO_RIDING_YOSHI_FLUTTER"
 CHAR_ANIM_R96_MARIO_RIDING_YOSHI_FALL    = "MARIO_RIDING_YOSHI_FALL"
+CHAR_ANIM_R96_MARIO_GOT_MILK             = "mario_got_milk"
 
 -- Wario --
 CHAR_ANIM_R96_WARIO_WALK_WITH_LIGHT_OBJ                  = "dorf_grab_light_run_loop_16"
@@ -161,6 +168,13 @@ ANIM_R96_YOSHI_FALL_STATIC              = "YOSHI_FALL_STATIC"
 ANIM_R96_BUBBA_SWIM    = "bubba_swim"
 ANIM_R96_MR_I_IDLE     = "mr_i_idle"
 ANIM_R96_STAR_GLOW     = "star_glow"
+ANIM_R96_WARDROBE_IDLE  = "wardrobe_idle"
+ANIM_R96_WARDROBE_OPEN  = "wardrobe_open"
+ANIM_R96_WARDROBE_CLOSE = "wardrobe_close"
+ANIM_R96_WARIO_HEAD_FUN  = "wario_head_show_you_fun"
+ANIM_R96_WARIO_HEAD_BITE = "wario_head_chomp"
+ANIM_R96_WARIO_HEAD_DIE  = "wario_head_death"
+ANIM_R96_YOSHI_EGG_IDLE = "yoshi_egg_idle"
 ANIM_R96_BLARGG_SWIM   = 0 -- vanilla anims: blargg_seg5_anims_0500616C
 ANIM_R96_BLARGG_ATTACK = 1 -- vanilla anims: blargg_seg5_anims_0500616C
 
@@ -171,6 +185,7 @@ ANIM_R96_BLARGG_ATTACK = 1 -- vanilla anims: blargg_seg5_anims_0500616C
 AUDIO_R96_STAR_AMBIENT        = audio_stream_load("event_star_ambient.mp3")
 AUDIO_R96_GOT_MILK_POWERUP    = audio_stream_load("event_got_milk_powerup.mp3")
 AUDIO_R96_GOT_MILK_SONG       = audio_stream_load("event_got_milk.mp3")
+AUDIO_R96_GOT_MILK_CUTSCENE   = audio_stream_load("event_milk_cutscene.ogg")
 AUDIO_R96_BOO_PIPE_RED        = audio_stream_load("event_mario_musicbox.mp3")
 AUDIO_R96_BOO_PIPE_GREEN      = audio_stream_load("event_luigi_musicbox.mp3")
 AUDIO_R96_BOO_PIPE_YELLOW     = audio_stream_load("event_wario_musicbox.mp3")
@@ -179,8 +194,8 @@ AUDIO_R96_EVENT_THROWN        = audio_stream_load("event_thrown.ogg")
 AUDIO_R96_COLLECTABLE         = audio_stream_load("event_collectible_grab.mp3")
 AUDIO_R96_INNER_WORKINGS_SONG = audio_stream_load("level_fourth_floor.mp3")
 AUDIO_R96_WARIO_HEAD_FUN      = audio_stream_load("event_wario_head_fun.mp3")
-AUDIO_R96_WARIO_HEAD_BITE     = audio_stream_load("event_wario_head_yell.mp3")
-AUDIO_R96_WARIO_HEAD_LAUGH    = audio_stream_load("event_wario_head_yell.mp3")
+AUDIO_R96_WARIO_HEAD_BITE     = audio_stream_load("event_wario_head_bite.mp3")
+AUDIO_R96_WARIO_HEAD_LAUGH    = audio_stream_load("event_wario_head_laugh.mp3")
 AUDIO_R96_WARIO_HEAD_YELL     = audio_stream_load("event_wario_head_yell.mp3")
 
 -------------
@@ -198,6 +213,7 @@ R96_BLARGG_ACT_SWIM      = 0
 R96_BLARGG_ACT_CHASE     = 1
 R96_BLARGG_ACT_KNOCKBACK = 2
 R96_BLARGG_ACT_BACKUP    = 3
+R96_BLARGG_ACT_DEAD      = 4
 
 -- Koopa shell --
 R96_KOOPA_SHELL_ACT_GRAB = 3
@@ -207,6 +223,11 @@ R96_MR_I_ACT_IDLE   = 0
 R96_MR_I_ACT_ATTACK = 1
 R96_MR_I_ACT_DIZZY  = 2
 R96_MR_I_ACT_DEAD   = 3
+
+-- Yoshi --
+R96_YOSHI_ACT_IDLE     = 0
+R96_YOSHI_ACT_RIDDEN   = 1
+R96_YOSHI_ACT_RUN_AWAY = 2
 
 -- Yoshi tongue --
 R96_YOSHI_TONGUE_ACT_EXTENDING  = 0

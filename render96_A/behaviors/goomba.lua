@@ -326,9 +326,7 @@ hook_event(HOOK_ALLOW_INTERACT, goomba_render96_allow_interact)
 ---@param node GraphNode
 ---@param matStackIndex integer
 function geo_switch_kug(node, matStackIndex)
-    local o = geo_get_current_object()
-    if o == nil then return end
-    cast_graph_node(node).selectedCase = (o.oTimer // 4) % 4
+    cast_graph_node(node).selectedCase = (get_global_timer() // 4) % 4
 end
 
 ---------------

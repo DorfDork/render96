@@ -29,6 +29,7 @@ local function bhv_blargg_render96_init(o)
     o.oBuoyancy = 1.3
     o.oAnimations = gObjectAnimations.blargg_seg5_anims_0500616C
     obj_drop_to_floor(o)
+    o.oHomeY = o.oPosY
 
     o.oAction = R96_BLARGG_ACT_CHASE
     cur_obj_init_animation(ANIM_R96_BLARGG_SWIM)
@@ -142,6 +143,19 @@ end
 
 ---@param o Object
 local function bhv_blargg_render96_loop(o)
+    -- Respawns after being eaten
+    if o.oAction == R96_BLARGG_ACT_DEAD then
+        if is_point_within_radius_of_any_player(o.oHomeX, o.oHomeY, o.oHomeZ, 3000) == 0 then
+            o.oPosX, o.oPosY, o.oPosZ = o.oHomeX, o.oHomeY, o.oHomeZ
+            o.oVelX, o.oVelY, o.oVelZ, o.oForwardVel = 0, 0, 0, 0
+            o.header.gfx.node.flags = o.header.gfx.node.flags | GRAPH_RENDER_ACTIVE
+            o.oIntangibleTimer = 0
+            o.oAction = R96_BLARGG_ACT_SWIM
+            cur_obj_init_animation(ANIM_R96_BLARGG_SWIM)
+        end
+        return
+    end
+
     o.oBullyPrevX = o.oPosX
     o.oBullyPrevY = o.oPosY
     o.oBullyPrevZ = o.oPosZ
