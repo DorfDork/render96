@@ -89,6 +89,11 @@ function bloWarps.delete_warp_obj(level, area, node)
     return false
 end
 
+function bloWarps.warp_in_place(func)
+    play_transition(WARP_TRANSITION_FADE_INTO_CIRCLE, WARP_DURATION, 0, 0, 0)
+    sActiveWarp = { timer = WARP_DURATION, inPlace = func }
+end
+
 function bloWarps.get_warp(level, area, warpnodeID)
     return sWarpTable[level] and sWarpTable[level][area] and sWarpTable[level][area][warpnodeID]
 end
@@ -133,7 +138,7 @@ local function update_custom_warp()
     local m = gMarioStates[0]
 
     local warps = get_lvl_warp_objs(level, area)
-    if warps and m.marioObj then
+    if warps and obj_get_first_with_behavior_id(id_bhvMario) ~= nil then
         for _, obj in pairs(warps) do
             local warpObj = get_exit_warp_obj(obj.node)
             if not warpObj then
@@ -154,6 +159,13 @@ local function update_custom_warp()
 
     sActiveWarp.timer = sActiveWarp.timer - 1
     if sActiveWarp.timer > 0 then return end
+
+    if sActiveWarp.inPlace then
+        sActiveWarp.inPlace(m)
+        play_transition(WARP_TRANSITION_FADE_FROM_CIRCLE, 15, 0, 0, 0)
+        sActiveWarp = nil
+        return
+    end
 
     local newLevel = sActiveWarp.targetLevel
     local newArea = sActiveWarp.targetArea

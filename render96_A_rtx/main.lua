@@ -129,6 +129,16 @@ r96lib.add_spawn(LEVEL_LLL,          1, E_MODEL_BLARGG,              id_bhvRende
 r96lib.add_spawn(LEVEL_LLL,          1, E_MODEL_BLARGG,              id_bhvRender96Blargg,          5647,     0,  3426, 0, 0, 0, true)
 r96lib.add_spawn(LEVEL_LLL,          1, E_MODEL_BLARGG,              id_bhvRender96Blargg,         -5315,     0,  7493, 0, 0, 0, true)
 r96lib.add_spawn(LEVEL_BITS,         1, E_MODEL_R96_MARTY,           id_bhvThwomp,                 -5247, -1330,  -787, 0, 0, 0, true, nil, function(o) o.oBehParams = 1 end)
+r96lib.add_spawn(LEVEL_R96_INNER_WORKINGS, 1, E_MODEL_R96_KUG,             id_bhvGoomba,                  -149, -2046,   415, 0, 0, 0, true)
+
+---------------
+-- Wardrobes --
+---------------
+
+r96lib.add_spawn(LEVEL_CASTLE,             1, E_MODEL_R96_WARDROBE, id_bhvRender96Wardrobe,  -347,    15, 1299, 0, 0, 0, false)
+r96lib.add_spawn(LEVEL_CASTLE,             2, E_MODEL_R96_WARDROBE, id_bhvRender96Wardrobe,  1080,  1218, 1033, 0, 0, 0, false)
+r96lib.add_spawn(LEVEL_CASTLE,             3, E_MODEL_R96_WARDROBE, id_bhvRender96Wardrobe, -1572, -1065, 1232, 0, 0, 0, false)
+r96lib.add_spawn(LEVEL_R96_INNER_WORKINGS, 1, E_MODEL_R96_WARDROBE, id_bhvRender96Wardrobe,   925,    15,  -87, 0, 0, 0, false)
 
 ----------------
 -- Luigi keys --
@@ -153,3 +163,15 @@ r96lib.add_spawn(LEVEL_LLL,   1, E_MODEL_R96_WARIO_PUMPKIN_COIN, id_bhvSixGolden
 r96lib.add_spawn(LEVEL_SSL,   1, E_MODEL_R96_WARIO_KOOPA_COIN,   id_bhvSixGoldenCoin, -2052,  1830, -1021, 0, 0, 0, false, nil, function(o) o.oBehParams2ndByte = 3 end)
 r96lib.add_spawn(LEVEL_DDD,   2, E_MODEL_R96_WARIO_MARIO_COIN,   id_bhvSixGoldenCoin,  5025, -3681, -1430, 0, 0, 0, false, nil, function(o) o.oBehParams2ndByte = 4 end)
 r96lib.add_spawn(LEVEL_COTMC, 1, E_MODEL_R96_WARIO_TREE_COIN,    id_bhvSixGoldenCoin,     7,  -143,  2141, 0, 0, 0, false, nil, function(o) o.oBehParams2ndByte = 5 end)
+
+----------
+-- Milk --
+----------
+
+r96lib.add_spawn(LEVEL_WDW, 1, E_MODEL_R96_MILK_BOTTLE, id_bhvRender96Milk, -767, 2432, -2908, 0, 0, 0, false)
+
+----------
+-- Toad --
+----------
+
+r96lib.add_spawn(LEVEL_R96_INNER_WORKINGS, 1, E_MODEL_TOAD, id_bhvToadMessage, 850, 0, -1393, 0, -0x1800, 0, false, nil, function(o) o.oBehParams2ndByte = TOAD_INNER_WORKINGS end)

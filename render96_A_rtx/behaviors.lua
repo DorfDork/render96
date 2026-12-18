@@ -28,15 +28,12 @@ local BEHAVIORS_CUSTOM_OBJECT_FIELDS = {
     -- Mario
     oMarioLongJumpTimer = 's32',
 
+    -- Chain chomp
+    oChainChompThrown = 's32',
+
     -- Yoshi
-    oTongueU               = 'f32',
-    oTongueTimer           = 's32',
-    oTongueTarget          = 'f32',
-    oTongueLockX           = 'f32',
-    oTongueLockY           = 'f32',
-    oTongueLockZ           = 'f32',
-    oYoshiIdleTimer        = 's32',
-    oYoshiCustomBlinkTimer = 's32',
+    oYoshiIdleTimer = 's32',
+    oYoshiRider     = 's32',
 
     -- Mr I
     oMrIBlinkIndex    = 's32',
@@ -57,8 +54,19 @@ local BEHAVIORS_CUSTOM_OBJECT_FIELDS = {
     oThwompSquishDur   = 's32',
     oThwompBaseScale   = 'f32',
 
+    -- Toad
+    oToadSquishTimer = 's32',
+
     -- Wario head
-    oWarioHeadBool = 's32',
+    oWarioHeadBool       = 's32',
+    oWarioHeadDeathScale = 'f32',
+    oWarioHeadBiteTimer  = 's32',
+
+    -- Map spawn
+    oSpawnX   = 'f32',
+    oSpawnY   = 'f32',
+    oSpawnZ   = 'f32',
+    oSpawnSet = 's32',
 
     -- Misc
     oWallX           = 'f32',
@@ -86,14 +94,9 @@ define_custom_obj_fields(BEHAVIORS_CUSTOM_OBJECT_FIELDS)
 --- @field oSwitchState2 integer
 --- @field oSwitchTimer2 integer
 --- @field oMarioLongJumpTimer integer
---- @field oTongueU number
---- @field oTongueTimer integer
---- @field oTongueTarget number
---- @field oTongueLockX number
---- @field oTongueLockY number
---- @field oTongueLockZ number
+--- @field oChainChompThrown integer
 --- @field oYoshiIdleTimer integer
---- @field oYoshiCustomBlinkTimer integer
+--- @field oYoshiRider integer
 --- @field oMrIBlinkIndex integer
 --- @field oMrITracking number
 --- @field oMrILastAngle integer
@@ -109,7 +112,14 @@ define_custom_obj_fields(BEHAVIORS_CUSTOM_OBJECT_FIELDS)
 --- @field oThwompSquishTimer integer
 --- @field oThwompSquishDur integer
 --- @field oThwompBaseScale number
+--- @field oToadSquishTimer integer
 --- @field oWarioHeadBool integer
+--- @field oWarioHeadDeathScale number
+--- @field oWarioHeadBiteTimer integer
+--- @field oSpawnX number
+--- @field oSpawnY number
+--- @field oSpawnZ number
+--- @field oSpawnSet integer
 --- @field oWallX number
 --- @field oWallY number
 --- @field oWallZ number
@@ -127,11 +137,37 @@ local SURFACE_TYPE_DEADLY = T{
     SURFACE_VERTICAL_WIND,
 }
 
+---@param surface Surface?
+function surface_is_deadly(surface)
+    return surface ~= nil and SURFACE_TYPE_DEADLY[surface.type] == true
+end
+
 ---@param o Object
 function obj_is_on_deadly_floor(o)
     return o.oFloor ~= nil and
            o.oFloorHeight >= o.oPosY and
-           SURFACE_TYPE_DEADLY[o.oFloor.type]
+           surface_is_deadly(o.oFloor)
+end
+
+-- Where it first stood on the map
+---@param o Object
+function obj_get_spawn(o)
+    if o.oSpawnSet == 0 and o.oTimer > 0 then
+        o.oSpawnX, o.oSpawnY, o.oSpawnZ, o.oSpawnSet = o.oHomeX, o.oHomeY, o.oHomeZ, 1
+    end
+    if o.oSpawnSet == 0 then return o.oHomeX, o.oHomeY, o.oHomeZ end
+    return o.oSpawnX, o.oSpawnY, o.oSpawnZ
+end
+
+---@param o Object
+function obj_return_home_if_lost(o)
+    local x, y, z = obj_get_spawn(o)
+    local void = o.oFloor == nil and o.oFloorHeight < -10000
+    if o.oHeldState ~= HELD_FREE or not (void or obj_is_on_deadly_floor(o)) then return false end
+    o.oPosX, o.oPosY, o.oPosZ = x, y, z
+    o.oVelX, o.oVelY, o.oVelZ, o.oForwardVel = 0, 0, 0, 0
+    o.header.gfx.skipInterpolationTimestamp = get_global_timer()
+    return true
 end
 
 ---@param o Object
@@ -484,7 +520,9 @@ require("/behaviors/thwomp")
 require("/behaviors/toad-npc")
 require("/behaviors/tree")
 require("/behaviors/tuxies-mother")
+require("/behaviors/ukiki")
 require("/behaviors/unagi")
+require("/behaviors/wardrobe")
 require("/behaviors/wario-coin")
 require("/behaviors/wario-head")
 require("/behaviors/warp-pipe")
@@ -492,5 +530,6 @@ require("/behaviors/wf-tower-door")
 require("/behaviors/whomp")
 require("/behaviors/wiggler")
 require("/behaviors/wooden-post")
+require("/behaviors/yoshi-egg")
 require("/behaviors/yoshi-rideable")
 require("/behaviors/yoshi-tongue")

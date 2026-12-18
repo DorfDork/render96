@@ -252,6 +252,12 @@ local R96_MARIO_EYES_DEAD_ACTIONS = T{
     ACT_SUFFOCATION,
 }
 
+local R96_MARIO_EYES_CLOSED_ACTIONS = T{
+    ACT_SLEEPING,
+    ACT_R96_LUIGI_SCUTTLE_RUN,
+    ACT_R96_LUIGI_SCUTTLE_RUN_HOLD,
+}
+
 local R96_MARIO_EYES_BLINK_STATES = { 1, 2, 1, 0, 0, 0, 1, 2, 1 }
 
 -- blink twice then have half-shut eyes (see end_peach_cutscene_kiss_from_peach)
@@ -284,6 +290,13 @@ function geo_switch_mario_eye_custom(node, matStackIndex)
     local m = geo_get_mario_state()
     local marioObject = m.marioObj
     local marioAction = m.action
+
+    -- Asleep
+    local o = geo_get_current_object()
+    if o ~= nil and obj_has_behavior_id(o, id_bhvRender96Sleeper) == 1 then
+        switchCase.selectedCase = R96_MARIO_EYES_CLOSED
+        return
+    end
 
     -- Ending
     if geo_switch_end_peach_cutscene(node, matStackIndex, m, R96_MARIO_EYES_BLINK_ENDING_STATES) then
@@ -318,8 +331,8 @@ function geo_switch_mario_eye_custom(node, matStackIndex)
         return
     end
 
-    -- Sleeping
-    if marioAction == ACT_SLEEPING then
+    -- Closed
+    if R96_MARIO_EYES_CLOSED_ACTIONS[marioAction] then
         switchCase.selectedCase = R96_MARIO_EYES_CLOSED
         return
     end

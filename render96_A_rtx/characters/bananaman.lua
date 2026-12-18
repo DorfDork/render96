@@ -39,7 +39,7 @@ local function bananaman_update(m)
 end
 
 hook_event(HOOK_ON_MODS_LOADED, function ()
-    charSelect.character_hook_moveset(CT_TOAD, HOOK_MARIO_UPDATE, bananaman_update)
+    charSelect.character_hook_moveset(CT_WALUIGI, HOOK_MARIO_UPDATE, bananaman_update)
 end)
 
 hook_mario_action(ACT_R96_BANANAMAN_JUMP, act_bananaman_jump)

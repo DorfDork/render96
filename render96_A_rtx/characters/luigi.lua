@@ -15,29 +15,16 @@ local LUIGI_SCUTTLE_RUN_HOLD_ACTIONS = T{
     ACT_HOLD_JUMP,
 }
 
+local sWaterRunning = {}
+local sWaterRunFrames = {}
+
 ---@param m MarioState
 local function luigi_scuttle_run_update_vel(m)
     if m.actionTimer <= 20 then
         m.vel.y = 2 - (m.actionTimer * 0.8)
     end
     m.actionTimer = m.actionTimer + 1
-    if (m.input & INPUT_NONZERO_ANALOG) ~= 0 then
-        m.forwardVel = approach_f32(m.forwardVel, m.intendedMag * 0.8, 4.0, 4.0)
-    else
-        m.forwardVel = approach_f32(m.forwardVel, 0, 2.0, 2.0)
-    end
-
-    if m.forwardVel > 20.0 then
-        mario_set_forward_vel(m, 20.0)
-    elseif m.forwardVel < -20.0 then
-        mario_set_forward_vel(m, -20.0)
-    end
-
-    m.vel.x = m.forwardVel * sins(m.intendedYaw)
-    m.vel.z = m.forwardVel * coss(m.intendedYaw)
-
-    m.slideVelX = m.vel.x
-    m.slideVelZ = m.vel.z
+    air_fluttering(m, 0.8, 1.0, 1.0, 20.0)
 end
 
 -------------
@@ -152,6 +139,7 @@ local function act_luigi_scuttle_run(m)
     end
 
     set_character_anim_with_accel(m, CHAR_ANIM_RUNNING, 0x100000)
+    if m.actionTimer == 0 then play_character_sound(m, CHAR_SOUND_HRMM) end
     luigi_scuttle_run_update_vel(m)
 
     local landed = perform_air_step(m, AIR_STEP_LANDED | AIR_STEP_CHECK_LEDGE_GRAB | AIR_STEP_CHECK_HANG)
@@ -170,6 +158,7 @@ local function act_luigi_scuttle_run_hold(m)
     end
 
     set_character_anim_with_accel(m, CHAR_ANIM_RUN_WITH_LIGHT_OBJ, 0x100000)
+    if m.actionTimer == 0 then play_character_sound(m, CHAR_SOUND_HRMM) end
     luigi_scuttle_run_update_vel(m)
 
     local landed = perform_air_step(m, AIR_STEP_LANDED | AIR_STEP_CHECK_LEDGE_GRAB)
@@ -204,10 +193,51 @@ local function luigi_update(m)
 
     if m.action == ACT_BACKFLIP then set_mario_action(m, ACT_R96_LUIGI_BACKFLIP, 0) end
     if m.action == ACT_TWIRLING then set_mario_action(m, ACT_R96_LUIGI_TWIRLING, 0) end
+
+    if sWaterRunning[m.playerIndex] then
+        m.marioObj.oMarioWalkingPitch = 0
+        m.marioObj.header.gfx.angle.x = 0
+    end
 end
 
 ---@param m MarioState
-local function luigi_before_phys_step(m)
+local function luigi_water_run_step(m)
+    local i = m.playerIndex
+    sWaterRunning[i] = false
+    local x, z = m.pos.x + m.vel.x, m.pos.z + m.vel.z
+    local waterY = find_water_level(x, z)
+    if waterY <= find_floor_height(x, m.pos.y + 100, z) then
+        sWaterRunFrames[i] = 0
+        return
+    end
+    local frames = sWaterRunFrames[i] or 0
+    if m.action ~= ACT_WALKING or m.forwardVel < 25 or m.pos.y < waterY - 10
+        or frames >= gLevelValues.vanishCapDuration then return end
+    sWaterRunFrames[i] = frames + 1
+    sWaterRunning[i] = true
+
+    m.pos.x, m.pos.y, m.pos.z = x, waterY, z
+    resolve_and_return_wall_collisions(m.pos, 30, 50)
+    resolve_and_return_wall_collisions(m.pos, 60, 50)
+    m.pos.y = waterY
+    m.vel.y = 0
+    m.floorHeight = waterY
+    m.particleFlags = m.particleFlags | PARTICLE_SHALLOW_WATER_WAVE
+    vec3f_copy(m.marioObj.header.gfx.pos, m.pos)
+    vec3s_set(m.marioObj.header.gfx.angle, 0, m.faceAngle.y, 0)
+    return GROUND_STEP_NONE
+end
+
+-- The ground under the water doesn't make him slide
+---@param m MarioState
+---@param floorClass integer
+local function luigi_override_floor_class(m, floorClass)
+    if sWaterRunning[m.playerIndex] then return SURFACE_CLASS_NOT_SLIPPERY end
+end
+
+---@param m MarioState
+---@param stepType integer
+local function luigi_before_phys_step(m, stepType)
     local floorClass = mario_get_floor_class(m)
 
     if (m.action == ACT_WALKING) then
@@ -225,11 +255,14 @@ local function luigi_before_phys_step(m)
         elseif (floorClass == SURFACE_CLASS_DEFAULT) then m.forwardVel = m.forwardVel + 3 end
         if (m.forwardVel < 0) then m.forwardVel = 0 end
     end
+
+    if stepType == STEP_TYPE_GROUND then return luigi_water_run_step(m) end
 end
 
 hook_event(HOOK_ON_MODS_LOADED, function ()
     charSelect.character_set_locked(CT_LUIGI, is_luigi_unlocked, true, "\\#0c0\\Luigi\\#\\")
     charSelect.character_hook_moveset(CT_LUIGI, HOOK_BEFORE_PHYS_STEP, luigi_before_phys_step)
+    charSelect.character_hook_moveset(CT_LUIGI, HOOK_MARIO_OVERRIDE_FLOOR_CLASS, luigi_override_floor_class)
     charSelect.character_hook_moveset(CT_LUIGI, HOOK_MARIO_UPDATE, luigi_update)
 end)
 
